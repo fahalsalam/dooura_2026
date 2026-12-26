@@ -1,0 +1,304 @@
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+    --background: #f3f5f8;
+    --foreground: #16202e;
+    --card: #ffffff;
+    --card-foreground: #16202e;
+    --popover: #ffffff;
+    --popover-foreground: #16202e;
+    --primary: #4f46e5;
+    --primary-foreground: #ffffff;
+    --secondary: #edf0f5;
+    --secondary-foreground: #16202e;
+    --muted: #edf0f5;
+    --muted-foreground: #556070;
+    --accent: #edf0f5;
+    --accent-foreground: #16202e;
+    --destructive: #b42318;
+    --destructive-foreground: #ffffff;
+    --success: #1b7f4b;
+    --warning: #c2700a;
+    --border: #dce1e8;
+    --input: #dce1e8;
+    --ring: #4f46e5;
+    /* Derived from --primary so a company's own accent colour carries through. */
+    --brand: var(--primary);
+    --brand-ink: color-mix(in srgb, var(--primary) 88%, black);
+    --selected: color-mix(in srgb, var(--primary) 13%, white);
+    --track: #e9edf2;
+    --neutral-mark: #8fa0b8;
+    --chart-1: var(--brand);
+    --chart-2: var(--neutral-mark);
+    --chart-3: var(--warning);
+    --chart-4: var(--success);
+    --chart-5: var(--destructive);
+    --sidebar-background: #f3f5f8;
+    --sidebar-foreground: #16202e;
+    --sidebar-primary: #4f46e5;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e7ebf1;
+    --sidebar-accent-foreground: #16202e;
+    --sidebar-border: #dce1e8;
+    --sidebar-ring: #4f46e5;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: #10151d;
+    --foreground: #e8ecf2;
+    --card: #181f29;
+    --card-foreground: #e8ecf2;
+    --popover: #1c2430;
+    --popover-foreground: #e8ecf2;
+    --primary: #4f46e5;
+    --primary-foreground: #ffffff;
+    --secondary: #222b37;
+    --secondary-foreground: #e8ecf2;
+    --muted: #222b37;
+    --muted-foreground: #a0abba;
+    --accent: #222b37;
+    --accent-foreground: #e8ecf2;
+    --destructive: #ff9384;
+    --destructive-foreground: #2a0d08;
+    --success: #5cc58d;
+    --warning: #cc8526;
+    --border: #2b3441;
+    --input: #2b3441;
+    --ring: #7a75f0;
+    --brand: color-mix(in srgb, var(--primary) 75%, white);
+    --brand-ink: color-mix(in srgb, var(--primary) 45%, white);
+    --selected: color-mix(in srgb, var(--primary) 32%, var(--card));
+    --track: #252e3a;
+    --neutral-mark: #6b7f9b;
+    --sidebar-background: #10151d;
+    --sidebar-foreground: #e8ecf2;
+    --sidebar-primary: #4f46e5;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #1f2733;
+    --sidebar-accent-foreground: #e8ecf2;
+    --sidebar-border: #2b3441;
+    --sidebar-ring: #7a75f0;
+  }
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+  }
+  * {
+    @apply border-border;
+  }
+  body {
+    font-family: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont,
+      "Segoe UI", sans-serif;
+    font-variant-numeric: tabular-nums;
+    @apply bg-background text-foreground;
+  }
+
+  /* Global Thin Scrollbar Styles */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 40%, transparent) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: rgb(209 213 219); /* bg-gray-300 */
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(156 163 175); /* bg-gray-400 on hover */
+  }
+
+  /* Dark mode scrollbar - lighter gray */
+  .dark *::-webkit-scrollbar-thumb {
+    background-color: rgb(156 163 175); /* bg-gray-400 for dark mode */
+  }
+
+  .dark *::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(209 213 219); /* bg-gray-300 on hover in dark mode */
+  }
+}
+
+@layer utilities {
+  .line-clamp-1 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+
+  .line-clamp-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .rte-input:empty:before {
+    content: attr(data-placeholder);
+    color: rgb(156 163 175);
+    pointer-events: none;
+  }
+
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(88, 89, 90, 0.6) transparent;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(59, 130, 246, 0.6);
+    border-radius: 9999px;
+  }
+
+  /* Shimmer animation for skeleton loaders — matches card surfaces + sky brand */
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+    background-color: color-mix(in oklab, var(--muted) 88%, var(--border));
+    isolation: isolate;
+  }
+
+  .skeleton-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in oklab, var(--background) 70%, transparent) 45%,
+      color-mix(in oklab, oklch(0.68 0.12 230) 18%, transparent) 52%,
+      color-mix(in oklab, var(--background) 70%, transparent) 58%,
+      transparent 100%
+    );
+    animation: shimmer 1.45s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .dark .skeleton-shimmer {
+    background-color: color-mix(in oklab, var(--muted) 92%, var(--foreground));
+  }
+
+  .dark .skeleton-shimmer::after {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in oklab, var(--foreground) 8%, transparent) 45%,
+      color-mix(in oklab, oklch(0.72 0.12 230) 14%, transparent) 52%,
+      color-mix(in oklab, var(--foreground) 8%, transparent) 58%,
+      transparent 100%
+    );
+  }
+
+  /* Employee dashboard — active session circular progress */
+  @keyframes session-orbit-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes session-icon-breathe {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.06);
+      opacity: 0.88;
+    }
+  }
+
+  @keyframes session-status-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.72;
+    }
+  }
+
+  @keyframes session-ring-glow {
+    0%,
+    100% {
+      filter: drop-shadow(0 0 0 transparent);
+    }
+    50% {
+      filter: drop-shadow(0 0 10px color-mix(in oklab, oklch(0.7 0.12 230) 35%, transparent));
+    }
+  }
+
+  .session-orbit-spin {
+    animation: session-orbit-spin 14s linear infinite;
+    transform-origin: center;
+  }
+
+  .session-icon-breathe {
+    animation: session-icon-breathe 2.4s ease-in-out infinite;
+  }
+
+  .session-status-pulse {
+    animation: session-status-pulse 2s ease-in-out infinite;
+  }
+
+  .session-ring-glow {
+    animation: session-ring-glow 3s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .session-orbit-spin,
+    .session-icon-breathe,
+    .session-status-pulse,
+    .session-ring-glow {
+      animation: none;
+    }
+  }
+}
+
+/* Sonner toasts use the standard shadcn look (see components/ui/sonner.tsx); only the app font is set here. */
+[data-sonner-toaster] {
+  font-family: "IBM Plex Sans", system-ui, sans-serif !important;
+}
+
+/* Every search field stays black in dark theme, including focus. */

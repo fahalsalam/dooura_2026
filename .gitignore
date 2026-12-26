@@ -1,0 +1,44 @@
+# ---- Secrets: never commit real settings ----
+# Copy api/Dooura.API/appsettings.Example.json to appsettings.json and fill it in.
+api/Dooura.API/appsettings*.json
+!api/Dooura.API/appsettings.Example.json
+*.pfx
+*.pem
+*.key
+.env
+.env.local
+.env.*.local
+secrets*.json
+
+# Local-only helpers: machine paths, server addresses, test logins
+api/local-dev/
+api/db/agent_seed_localtest.sql
+portal/scripts/test-screenshot-upload.cjs
+
+# ---- .NET ----
+bin/
+obj/
+.vs/
+*.user
+*.suo
+PublishProfiles/
+App_Data/
+publish/
+
+# ---- Node / Vite / Electron ----
+node_modules/
+dist/
+distcheck/
+build/
+release/
+out/
+dist_electron/
+coverage/
+*.log
+
+# ---- OS / editors ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.bak
