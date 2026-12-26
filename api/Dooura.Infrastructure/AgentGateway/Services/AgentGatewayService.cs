@@ -246,8 +246,9 @@ namespace Dooura.Infrastructure.AgentGateway.Services
             var days = QueryReportAsync<AgentEmployeeDayRow>("[dbo].[SP_Agent_OverviewDays]", payload, ct);
             var people = QueryReportAsync<AgentProductivityPersonRow>("[dbo].[SP_Agent_ProductivityPeople]", payload, ct);
             var categories = QueryReportAsync<AgentCategoryRow>("[dbo].[SP_Agent_ProductivityCategories]", payload, ct);
-            await Task.WhenAll(days, people, categories);
-            return new AgentProductivity { Days = days.Result, People = people.Result, Categories = categories.Result };
+            var tasks = QueryReportAsync<AgentProductivityTaskRow>("[dbo].[SP_Agent_ProductivityTasks]", payload, ct);
+            await Task.WhenAll(days, people, categories, tasks);
+            return new AgentProductivity { Days = days.Result, People = people.Result, Categories = categories.Result, Tasks = tasks.Result };
         }
 
         public Task<List<AgentRuleRow>> ListRulesAsync(long clientId, CancellationToken ct = default)

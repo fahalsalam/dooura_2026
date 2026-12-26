@@ -207,8 +207,24 @@ namespace Dooura.Application.AgentGateway.DTOs
         public bool IsSystem { get; set; }
     }
 
+    /// <summary>Rated time on one task. TaskId null is the time with no task timer running.</summary>
+    public class AgentProductivityTaskRow
+    {
+        public string? TaskId { get; set; }
+        public string? TaskName { get; set; }
+        public int? ProjectId { get; set; }
+        public string? ProjectName { get; set; }
+        public int People { get; set; }
+        public double ActiveSeconds { get; set; }
+        public double ProductiveSeconds { get; set; }
+        public double NeutralSeconds { get; set; }
+        public double UnproductiveSeconds { get; set; }
+        public double UncategorizedSeconds { get; set; }
+    }
+
     public class AgentProductivity
     {
+        public List<AgentProductivityTaskRow> Tasks { get; set; } = new();
         public List<AgentEmployeeDayRow> Days { get; set; } = new();
         public List<AgentProductivityPersonRow> People { get; set; } = new();
         public List<AgentCategoryRow> Categories { get; set; } = new();

@@ -4,6 +4,7 @@ GO
    Productivity: how the company's active time is rated, and the rules that rate it.
      • SP_Agent_ProductivityPeople      one line per person with their department and teams
      • SP_Agent_ProductivityCategories  every category with its rule counts and time in the period
+     • SP_Agent_ProductivityTasks       rated time per task, with the task's project; one line for time with no task
      • SP_Agent_RulesList               every rule of the company
      • SP_Agent_CategorySave / Delete   add, change or remove a category
      • SP_Agent_RuleSave / Delete       put a program or website in a category, or take it out
@@ -176,6 +177,40 @@ BEGIN
     DECLARE @Id INT          = TRY_CAST(JSON_VALUE(@JsonData,'$.ruleId') AS INT);
     DELETE dbo.mtbl_AgentAppRules WHERE RuleId=@Id AND ClientID=@ClientId;
     SELECT CAST(1 AS BIT) AS Ok, CAST(NULL AS NVARCHAR(200)) AS [Message], @Id AS Id;
+END
+GO
+
+/* Rated time per task. The agent stamps each activity record with the task whose timer was running;
+   TaskId NULL is the time with no task running. */
+CREATE OR ALTER PROCEDURE dbo.SP_Agent_ProductivityTasks
+    @JsonData NVARCHAR(MAX)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @ClientId BIGINT   = TRY_CAST(JSON_VALUE(@JsonData,'$.clientId') AS BIGINT);
+    DECLARE @From DATETIME2(7) = TRY_CAST(JSON_VALUE(@JsonData,'$.fromUtc') AS DATETIME2(7));
+    DECLARE @To   DATETIME2(7) = TRY_CAST(JSON_VALUE(@JsonData,'$.toUtc')   AS DATETIME2(7));
+
+    ;WITH x AS (
+        SELECT NULLIF(a.TaskId,'') AS TaskId, MAX(a.TaskName) AS TaskName,
+               COUNT(DISTINCT COALESCE(CAST(COALESCE(a.UserId, m.UserId) AS NVARCHAR(20)), N'l:' + ISNULL(a.WindowsLogin,N''))) AS People,
+               SUM(a.UsageSeconds) AS ActiveSeconds,
+               SUM(CASE WHEN a.Rating=2 THEN a.UsageSeconds ELSE 0 END) AS ProductiveSeconds,
+               SUM(CASE WHEN a.Rating=1 THEN a.UsageSeconds ELSE 0 END) AS NeutralSeconds,
+               SUM(CASE WHEN a.Rating=0 THEN a.UsageSeconds ELSE 0 END) AS UnproductiveSeconds,
+               SUM(CASE WHEN a.CategoryId IS NULL THEN a.UsageSeconds ELSE 0 END) AS UncategorizedSeconds
+        FROM dbo.VW_AgentActivityRated a
+        LEFT JOIN dbo.mtbl_AgentUserMap m ON m.ClientID=a.ClientID AND m.WindowsLogin=a.WindowsLogin
+        WHERE a.ClientID=@ClientId AND a.StartTime>=@From AND a.StartTime<@To AND ISNULL(a.UsageSeconds,0)>0
+        GROUP BY NULLIF(a.TaskId,'')
+    )
+    SELECT x.TaskId, COALESCE(t.Title, x.TaskName) AS TaskName, t.ProjectID AS ProjectId, p.ProjectName, x.People,
+           x.ActiveSeconds, x.ProductiveSeconds, x.NeutralSeconds, x.UnproductiveSeconds, x.UncategorizedSeconds
+    FROM x
+    OUTER APPLY (SELECT TOP 1 tm.Title, tm.ProjectID FROM dbo.trntbl_TaskManagement tm
+                 WHERE tm.ClientID=@ClientId AND tm.TaskID=TRY_CAST(x.TaskId AS INT)) t
+    LEFT JOIN dbo.mtbl_ProjectMaster p ON p.ClientID=@ClientId AND p.ProjectID=t.ProjectID
+    ORDER BY CASE WHEN x.TaskId IS NULL THEN 1 ELSE 0 END, x.ActiveSeconds DESC;
 END
 GO
 

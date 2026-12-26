@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { addDays, format } from "date-fns";
-import { Building2, CheckCircle2, Gauge, PieChart, SlidersHorizontal, Tags, ThumbsDown, Trophy, UserRound, Users, type LucideIcon } from "lucide-react";
+import { Building2, CheckCircle2, FolderOpenDot, Gauge, ListChecks, PieChart, SlidersHorizontal, Tags, ThumbsDown, Trophy, UserRound, Users, type LucideIcon } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -11,12 +11,12 @@ import { LegendItem, Message, Page, PageHeader, Panel, errorText } from "@/compo
 import { formatDuration } from "@/lib/formatDuration";
 import { cn } from "@/lib/utils";
 import { IconChip, PersonAvatar } from "@/pages/AdminDashboard/components/CompanyDashboardPanels";
-import { getProductivity, type LocalRange, type Productivity, type ProductivityPerson, type Rating } from "@/services/employeeActivity";
+import { getProductivity, type LocalRange, type Productivity, type ProductivityPerson, type ProductivityTask, type Rating } from "@/services/employeeActivity";
 import { RATING, Stat, Trend, share } from "./EmployeeActivityPage";
 import { RulesView } from "./ProductivityRules";
 
 type View = "scores" | "rules";
-type Group = "people" | "teams" | "departments";
+type Group = "people" | "teams" | "departments" | "tasks" | "projects";
 const PERIODS = [
   { value: "today", label: "Today", days: 1 },
   { value: "7d", label: "Last 7 days", days: 7 },
@@ -26,7 +26,11 @@ const GROUPS: { value: Group; label: string; icon: LucideIcon }[] = [
   { value: "people", label: "People", icon: UserRound },
   { value: "teams", label: "Teams", icon: Users },
   { value: "departments", label: "Departments", icon: Building2 },
+  { value: "tasks", label: "Tasks", icon: ListChecks },
+  { value: "projects", label: "Projects", icon: FolderOpenDot },
 ];
+const HEADING: Record<Group, string> = { people: "Person", teams: "Team", departments: "Department", tasks: "Task", projects: "Project" };
+const NO_TASK = "No task running";
 const EMPLOYEE_PATH = "/app/reports/employee-activity";
 const UNLINKED = "Not linked to an employee";
 const dayKey = (date: Date) => format(date, "yyyy-MM-dd");
@@ -137,7 +141,7 @@ function Scores({ data, period, onOpenRules }: { data: Productivity; period: str
         <Categories data={data} total={total} />
       </div>
 
-      <ScoreTable people={data.people} period={period} best={best} />
+      <ScoreTable people={data.people} tasks={data.tasks} period={period} best={best} />
     </>
   );
 }
@@ -233,7 +237,29 @@ function groupLines(people: ProductivityPerson[], names: (person: ProductivityPe
   return Array.from(lines.values());
 }
 
-function ScoreTable({ people, period, best }: { people: ProductivityPerson[]; period: string; best?: ProductivityPerson }) {
+const count = (value: number, one: string, many: string) => `${value} ${value === 1 ? one : many}`;
+
+/** One line per task; the time with no task timer running is its own line, last. */
+function taskLines(tasks: ProductivityTask[]): Line[] {
+  return tasks.map((task) =>
+    task.id == null
+      ? { ...task, key: "t:none", name: NO_TASK, note: "Time while no task timer was running" }
+      : { ...task, key: `t:${task.id}`, note: `${task.project ?? "No project"}, ${count(task.people, "person", "people")}` }
+  );
+}
+
+/** Tasks added up by their project. A task with no project goes under "No project". */
+function projectLines(tasks: ProductivityTask[]): Line[] {
+  const lines = new Map<string, Line & { tasks: number }>();
+  for (const task of tasks) {
+    const name = task.id == null ? NO_TASK : task.project ?? "No project";
+    const line = lines.get(name) ?? { key: `p:${name}`, name, tasks: 0, ...ZERO };
+    lines.set(name, { ...line, ...add(line, task), tasks: line.tasks + (task.id == null ? 0 : 1) });
+  }
+  return Array.from(lines.values()).map((line) => ({ ...line, note: line.name === NO_TASK ? "Time while no task timer was running" : count(line.tasks, "task", "tasks") }));
+}
+
+function ScoreTable({ people, tasks, period, best }: { people: ProductivityPerson[]; tasks: ProductivityTask[]; period: string; best?: ProductivityPerson }) {
   const [group, setGroup] = useState<Group>("people");
   const lines: Line[] = useMemo(() => {
     const built =
@@ -245,11 +271,18 @@ function ScoreTable({ people, period, best }: { people: ProductivityPerson[]; pe
           }))
         : group === "teams"
           ? groupLines(people, (person) => person.teams, "No team")
-          : groupLines(people, (person) => (person.department ? [person.department] : []), "No department");
-    return built.sort((a, b) => b.activeSeconds - a.activeSeconds);
-  }, [group, people, period]);
+          : group === "departments"
+            ? groupLines(people, (person) => (person.department ? [person.department] : []), "No department")
+            : group === "tasks"
+              ? taskLines(tasks)
+              : projectLines(tasks);
+    // Time with no task running always goes last, so real tasks are read first.
+    return built.sort((a, b) => Number(a.name === NO_TASK) - Number(b.name === NO_TASK) || b.activeSeconds - a.activeSeconds);
+  }, [group, people, tasks, period]);
+  const byTask = group === "tasks" || group === "projects";
   const noun = GROUPS.find((entry) => entry.value === group)!;
-  const ungrouped = group !== "people" && lines.every((line) => line.name === UNLINKED || line.name.startsWith("No "));
+  const ungrouped = (group === "teams" || group === "departments") && lines.every((line) => line.name === UNLINKED || line.name.startsWith("No "));
+  const noTaskTime = byTask && lines.every((line) => line.name === NO_TASK);
 
   return (
     <Panel
@@ -271,7 +304,7 @@ function ScoreTable({ people, period, best }: { people: ProductivityPerson[]; pe
       <Table className="min-w-[820px]">
         <TableHeader>
           <TableRow>
-            <TableHead className="w-[28%] pl-[18px]">{group === "people" ? "Person" : group === "teams" ? "Team" : "Department"}</TableHead>
+            <TableHead className="w-[28%] pl-[18px]">{HEADING[group]}</TableHead>
             <TableHead className="w-[26%]">Split</TableHead>
             <TableHead className="text-right">Score</TableHead>
             <TableHead className="text-right">Productive</TableHead>
@@ -284,7 +317,7 @@ function ScoreTable({ people, period, best }: { people: ProductivityPerson[]; pe
             <TableRow key={line.key}>
               <TableCell className="pl-[18px]">
                 <span className="flex min-w-0 items-center gap-2.5">
-                  {group === "people" ? <PersonAvatar name={line.name} className="h-8 w-8" /> : <IconChip icon={noun.icon} tone="slate" className="h-8 w-8" />}
+                  {group === "people" ? <PersonAvatar name={line.name} className="h-8 w-8" /> : <IconChip icon={noun.icon} tone={byTask && line.name !== NO_TASK ? "indigo" : "slate"} className="h-8 w-8" />}
                   <span className="min-w-0">
                     {line.link ? (
                       <Link to={line.link} className="block truncate rounded-sm font-medium hover:text-brand-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{line.name}</Link>
@@ -307,6 +340,16 @@ function ScoreTable({ people, period, best }: { people: ProductivityPerson[]; pe
           ))}
         </TableBody>
       </Table>
+      {noTaskTime && (
+        <p className="px-[18px] pb-4 pt-2 text-sm text-muted-foreground">
+          No time was recorded on a task in this period. Time counts for a task while that person has its timer running in the portal.
+        </p>
+      )}
+      {byTask && !noTaskTime && (
+        <p className="px-[18px] pb-4 pt-2 text-xs text-muted-foreground">
+          Time counts for a task while that person has its timer running. The score is the share of that time spent in productive applications.
+        </p>
+      )}
       {ungrouped && (
         <p className="px-[18px] pb-4 pt-2 text-sm text-muted-foreground">
           {group === "teams"

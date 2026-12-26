@@ -355,10 +355,23 @@ export interface ProductivityRule {
   /** An executable file name for a program, a domain for a website. */
   pattern: string;
 }
+export interface ProductivityTask {
+  /** null = the time with no task timer running. */
+  id: string | null;
+  name: string;
+  project: string | null;
+  people: number;
+  activeSeconds: number;
+  productiveSeconds: number;
+  neutralSeconds: number;
+  unproductiveSeconds: number;
+  uncategorizedSeconds: number;
+}
 export interface Productivity {
   days: EmployeeDay[];
   people: ProductivityPerson[];
   categories: ProductivityCategory[];
+  tasks: ProductivityTask[];
 }
 
 export async function getProductivity(range: LocalRange): Promise<Productivity> {
@@ -372,6 +385,17 @@ export async function getProductivity(range: LocalRange): Promise<Productivity> 
       linked: row.userId != null,
       department: row.department || null,
       teams: typeof row.teams === "string" ? row.teams.split("|").filter(Boolean) : [],
+      activeSeconds: num(row.activeSeconds),
+      productiveSeconds: num(row.productiveSeconds),
+      neutralSeconds: num(row.neutralSeconds),
+      unproductiveSeconds: num(row.unproductiveSeconds),
+      uncategorizedSeconds: num(row.uncategorizedSeconds),
+    })),
+    tasks: (data.tasks ?? []).map((row: any) => ({
+      id: row.taskId ?? null,
+      name: row.taskName || (row.taskId != null ? `Task ${row.taskId}` : "No task running"),
+      project: row.projectName || null,
+      people: num(row.people),
       activeSeconds: num(row.activeSeconds),
       productiveSeconds: num(row.productiveSeconds),
       neutralSeconds: num(row.neutralSeconds),
