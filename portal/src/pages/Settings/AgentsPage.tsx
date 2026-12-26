@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import { parseUtc } from "@/lib/utcDate";
 import { agentAdminApi, type AgentMapping, type AgentDevice } from "@/services/agentAdmin";
+import { AgentInstallPanel } from "@/components/agent/AgentDownload";
 import { getEmployees } from "@/renderer/features/employee/pages/employee-management/service";
 
 interface EmployeeOption { id: number; name: string; email?: string }
@@ -110,6 +111,8 @@ export default function AgentsPage() {
           Refresh
         </Button>
       </div>
+
+      <AgentInstallPanel className="mb-5" />
 
       <Tabs defaultValue="mappings" className="w-full">
         <TabsList>

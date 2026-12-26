@@ -316,6 +316,24 @@ namespace Dooura.Application.AgentGateway.DTOs
         public DateTime? LastAt { get; set; }
     }
 
+    /// <summary>The key a company's agents enrol with.</summary>
+    public class AgentEnrollmentKeyRow
+    {
+        public string? AgentKey { get; set; }
+    }
+
+    /// <summary>What the portal needs to offer the agent installer. DownloadPath is relative to the API base and works for ten minutes.</summary>
+    public class AgentInstallerInfo
+    {
+        public bool Available { get; set; }
+        /// <summary>Why there is nothing to download, when Available is false.</summary>
+        public string? Reason { get; set; }
+        public string? Version { get; set; }
+        public long SizeBytes { get; set; }
+        public string? FileName { get; set; }
+        public string? DownloadPath { get; set; }
+    }
+
     public class AgentEmployeeActivity
     {
         public AgentEmployeeSummary? Summary { get; set; }

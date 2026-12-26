@@ -155,6 +155,7 @@ namespace Dooura.API.Configurations
             services.AddScoped<IProjectService, ProjectService>();
 
             // Agent gateway (SP_Agent_*) — monitoring-agent ingest + active-task
+            services.AddSingleton<Dooura.API.Services.AgentInstallerFile>();
             services.AddScoped<Dooura.Application.AgentGateway.Interfaces.IAgentGatewayService,
                                Dooura.Infrastructure.AgentGateway.Services.AgentGatewayService>();
 

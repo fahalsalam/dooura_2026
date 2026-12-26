@@ -15,6 +15,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dot, Message, Page, PageHeader, Panel, errorText } from "@/components/page/Page";
 import { formatDuration } from "@/lib/formatDuration";
 import { cn } from "@/lib/utils";
+import { AgentDownloadButton } from "@/components/agent/AgentDownload";
 import { IconChip, PersonAvatar } from "@/pages/AdminDashboard/components/CompanyDashboardPanels";
 import { getDeviceDetail, getDeviceHealth, type DeviceDetail, type DeviceHealth } from "@/services/employeeActivity";
 import { Stat } from "./EmployeeActivityPage";
@@ -94,9 +95,12 @@ export default function DevicesHealthPage() {
         title="Devices and agent health"
         description="Every PC that runs the desktop agent, when it last reported, and what needs a look."
         actions={
-          <Button asChild variant="outline" size="sm" className="h-9 gap-1.5 text-sm shadow-none">
-            <Link to={SETTINGS_PATH}><Settings className="h-4 w-4" aria-hidden />Link logins to employees</Link>
-          </Button>
+          <>
+            <Button asChild variant="outline" size="sm" className="h-9 gap-1.5 text-sm shadow-none">
+              <Link to={SETTINGS_PATH}><Settings className="h-4 w-4" aria-hidden />Link logins to employees</Link>
+            </Button>
+            <AgentDownloadButton size="sm" className="h-9 text-sm" />
+          </>
         }
       />
 

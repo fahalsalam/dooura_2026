@@ -219,6 +219,9 @@ namespace Dooura.Infrastructure.AgentGateway.Services
         public Task<List<AgentDeviceDetailRow>> GetDeviceDetailAsync(long clientId, string machineId, int tzOffsetMinutes, CancellationToken ct = default)
             => QueryReportAsync<AgentDeviceDetailRow>("[dbo].[SP_Agent_DeviceDetail]", new { clientId, machineId, tzOffsetMinutes }, ct);
 
+        public async Task<string?> GetEnrollmentKeyAsync(long clientId, CancellationToken ct = default)
+            => (await QueryReportAsync<AgentEnrollmentKeyRow>("[dbo].[SP_Agent_EnrollmentKey]", new { clientId }, ct)).FirstOrDefault()?.AgentKey;
+
         public async Task<AgentProductivity> GetProductivityAsync(long clientId, DateTimeOffset from, DateTimeOffset to, int tzOffsetMinutes, CancellationToken ct = default)
         {
             var payload = new { clientId, fromUtc = Utc(from), toUtc = Utc(to), tzOffsetMinutes };

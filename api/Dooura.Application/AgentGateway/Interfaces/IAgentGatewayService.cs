@@ -68,6 +68,8 @@ namespace Dooura.Application.AgentGateway.Interfaces
         Task<List<AgentScreenshotListRow>> ListScreenshotsAsync(long clientId, AgentScreenshotQuery query, CancellationToken ct = default);
         Task<List<AgentDeviceHealthRow>> ListDeviceHealthAsync(long clientId, CancellationToken ct = default);
         Task<List<AgentDeviceDetailRow>> GetDeviceDetailAsync(long clientId, string machineId, int tzOffsetMinutes, CancellationToken ct = default);
+        /// <summary>The company's enrolment key; one is created the first time it is asked for.</summary>
+        Task<string?> GetEnrollmentKeyAsync(long clientId, CancellationToken ct = default);
         Task<AgentProductivity> GetProductivityAsync(long clientId, DateTimeOffset from, DateTimeOffset to, int tzOffsetMinutes, CancellationToken ct = default);
         Task<List<AgentRuleRow>> ListRulesAsync(long clientId, CancellationToken ct = default);
         Task<AgentSaveResult> SaveCategoryAsync(long clientId, AgentCategoryRequest request, CancellationToken ct = default);

@@ -1,5 +1,6 @@
 using Dooura.API.Common.Extensions;
 using Dooura.API.Common.Security;
+using Dooura.API.Services;
 using Dooura.Application.AgentGateway.DTOs;
 using Dooura.Application.AgentGateway.Interfaces;
 using Dooura.Application.Common.Interfaces;
@@ -160,6 +161,18 @@ namespace Dooura.API.Controllers
             => string.IsNullOrWhiteSpace(domain)
                 ? Task.FromResult(this.ApiBadRequest("Validation failed", new List<string> { "domain is required." }))
                 : RangeQuery(from, to, async (clientId, f, t) => await _svc.GetSiteDetailAsync(clientId, f, t, domain.Trim(), ct), "Website detail retrieved");
+
+        /// <summary>
+        /// The agent installer for this company: its version and size, and a link that downloads it
+        /// with the company's key in the file name. The link works for ten minutes.
+        /// </summary>
+        [HttpGet("installer")]
+        public async Task<IActionResult> Installer([FromServices] AgentInstallerFile installer, CancellationToken ct = default)
+        {
+            if (!TryClientId(out var clientId))
+                return this.ApiBadRequest("Invalid token", new List<string> { "ClientId not found in JWT token." });
+            return this.ApiSuccess(await installer.DescribeAsync(clientId, _svc, ct), "Agent installer retrieved");
+        }
 
         /// <summary>Every PC running the agent, with its last contact, last data and what is pending.</summary>
         [HttpGet("devices/health")]
