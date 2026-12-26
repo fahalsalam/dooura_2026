@@ -46,6 +46,7 @@ const PAGE_PATHS: Record<string, string> = {
   agentproductivity: "/app/reports/productivity",
   agentscreenshots: "/app/reports/screenshots",
   agentdevices: "/app/reports/devices",
+  agentidle: "/app/reports/idle-time",
   reports: "/app/reports",
   history: "/app/history",
   productivity: "/app/productivity",
@@ -135,6 +136,11 @@ const ROUTE_CONFIGS: Array<{
     pageId: "monitoring",
     title: "Monitoring",
     paths: ["/app/reports/monitoring"],
+  },
+  {
+    pageId: "agentidle",
+    title: "Idle time",
+    paths: ["/app/reports/idle-time"],
   },
   {
     pageId: "agentdevices",

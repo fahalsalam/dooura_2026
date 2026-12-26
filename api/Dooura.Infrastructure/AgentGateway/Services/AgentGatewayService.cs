@@ -222,6 +222,24 @@ namespace Dooura.Infrastructure.AgentGateway.Services
         public async Task<string?> GetEnrollmentKeyAsync(long clientId, CancellationToken ct = default)
             => (await QueryReportAsync<AgentEnrollmentKeyRow>("[dbo].[SP_Agent_EnrollmentKey]", new { clientId }, ct)).FirstOrDefault()?.AgentKey;
 
+        public async Task<AgentIdleReport> GetIdleReportAsync(long clientId, AgentIdleQuery query, CancellationToken ct = default)
+        {
+            var payload = new { clientId, fromUtc = Utc(query.From), toUtc = Utc(query.To), tzOffsetMinutes = query.TzOffsetMinutes, minSeconds = query.MinSeconds };
+            var days = QueryReportAsync<AgentIdleDayRow>("[dbo].[SP_Agent_IdleDays]", payload, ct);
+            var people = QueryReportAsync<AgentIdlePersonRow>("[dbo].[SP_Agent_IdlePeople]", payload, ct);
+            await Task.WhenAll(days, people);
+            return new AgentIdleReport { Days = days.Result, People = people.Result };
+        }
+
+        public Task<List<AgentIdlePeriodRow>> ListIdlePeriodsAsync(long clientId, AgentIdleQuery query, CancellationToken ct = default)
+            => QueryReportAsync<AgentIdlePeriodRow>("[dbo].[SP_Agent_IdlePeriods]",
+                new
+                {
+                    clientId, fromUtc = Utc(query.From), toUtc = Utc(query.To), tzOffsetMinutes = query.TzOffsetMinutes,
+                    minSeconds = query.MinSeconds, userId = query.UserId, windowsLogin = query.WindowsLogin,
+                    page = query.Page, pageSize = query.PageSize
+                }, ct);
+
         public async Task<AgentProductivity> GetProductivityAsync(long clientId, DateTimeOffset from, DateTimeOffset to, int tzOffsetMinutes, CancellationToken ct = default)
         {
             var payload = new { clientId, fromUtc = Utc(from), toUtc = Utc(to), tzOffsetMinutes };

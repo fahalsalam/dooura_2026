@@ -14,7 +14,7 @@ import {
   TrendingUp,
   BarChart2,
   Shield,
-  type LucideIcon, ScanSearch, Gauge, AppWindow, Target, Camera, MonitorSmartphone,
+  type LucideIcon, ScanSearch, Gauge, AppWindow, Target, Camera, MonitorSmartphone, Coffee,
 } from "lucide-react";
 import {
   canAccessRoute,
@@ -158,6 +158,7 @@ export function useAppNavItems(userRole = "Employee") {
             { title: "Employee activity", href: "employeeactivity", icon: ScanSearch, iconClass: "text-teal-500 dark:text-teal-400" },
             { title: "Apps and websites", href: "appsandwebsites", icon: AppWindow, iconClass: "text-violet-500 dark:text-violet-400" },
             { title: "Productivity", href: "agentproductivity", icon: Target, iconClass: "text-emerald-500 dark:text-emerald-400" },
+            { title: "Idle time", href: "agentidle", icon: Coffee, iconClass: "text-orange-500 dark:text-orange-400" },
             { title: "Screenshots", href: "agentscreenshots", icon: Camera, iconClass: "text-amber-500 dark:text-amber-400" },
             { title: "Devices", href: "agentdevices", icon: MonitorSmartphone, iconClass: "text-sky-500 dark:text-sky-400" },
           ]

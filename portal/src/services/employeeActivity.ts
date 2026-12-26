@@ -547,3 +547,88 @@ export async function getDeviceDetail(machineId: string): Promise<DeviceDetail> 
     days,
   };
 }
+
+/* ---------- Idle time ---------- */
+
+export interface IdlePerson {
+  key: PersonKey;
+  name: string;
+  linked: boolean;
+  activeSeconds: number;
+  /** At the PC but no keyboard or mouse. */
+  idleSeconds: number;
+  /** Locked, disconnected or screen off. */
+  awaySeconds: number;
+  /** How many pauses of at least the chosen length. */
+  periods: number;
+  longestSeconds: number;
+  lastIdleAt: Date | null;
+}
+export interface IdleDay {
+  day: string;
+  label: string;
+  activeHours: number;
+  idleHours: number;
+  awayHours: number;
+}
+export interface IdleReport {
+  days: IdleDay[];
+  people: IdlePerson[];
+}
+export interface IdlePeriod {
+  id: number;
+  start: Date | null;
+  end: Date | null;
+  seconds: number;
+  kind: "idle" | "away";
+  personKey: PersonKey;
+  personName: string;
+  device: string | null;
+}
+export const IDLE_PERIOD_PAGE = 50;
+
+const idleQuery = (range: LocalRange, minSeconds: number, extra?: Record<string, string>) =>
+  rangeQuery(range, { tzOffsetMinutes: String(-new Date().getTimezoneOffset()), minSeconds: String(minSeconds), ...extra });
+
+/** Pauses shorter than minSeconds are left out of every figure. */
+export async function getIdleReport(range: LocalRange, minSeconds: number): Promise<IdleReport> {
+  const data = (await apiClient.get<{ data: any }>(`/agent-admin/idle?${idleQuery(range, minSeconds)}`)).data.data ?? {};
+  const byDay = new Map<string, any>((data.days ?? []).map((row: any) => [String(row.day).slice(0, 10), row]));
+  const days: IdleDay[] = [];
+  for (let date = new Date(`${range.from}T00:00:00`); format(date, "yyyy-MM-dd") <= range.to; date = addDays(date, 1)) {
+    const day = format(date, "yyyy-MM-dd");
+    const row = byDay.get(day);
+    days.push({ day, label: format(date, "EEE d"), activeHours: num(row?.activeSeconds) / 3600, idleHours: num(row?.idleSeconds) / 3600, awayHours: num(row?.awaySeconds) / 3600 });
+  }
+  return {
+    days,
+    people: (data.people ?? []).map((row: any) => ({
+      key: row.userId != null ? `u:${row.userId}` : `l:${row.windowsLogin ?? ""}`,
+      name: row.userName || row.windowsLogin || "Unknown login",
+      linked: row.userId != null,
+      activeSeconds: num(row.activeSeconds),
+      idleSeconds: num(row.idleSeconds),
+      awaySeconds: num(row.awaySeconds),
+      periods: num(row.periods),
+      longestSeconds: num(row.longestSeconds),
+      lastIdleAt: parseUtc(row.lastIdleAt),
+    })),
+  };
+}
+
+export async function getIdlePeriods(range: LocalRange, minSeconds: number, person: PersonKey, page: number): Promise<IdlePeriod[]> {
+  const extra: Record<string, string> = { page: String(page), pageSize: String(IDLE_PERIOD_PAGE) };
+  if (person.startsWith("u:")) extra.userId = person.slice(2);
+  else extra.windowsLogin = person.slice(2);
+  const rows = (await apiClient.get<{ data: any[] }>(`/agent-admin/idle/periods?${idleQuery(range, minSeconds, extra)}`)).data.data ?? [];
+  return rows.map((row: any) => ({
+    id: num(row.idleId),
+    start: parseUtc(row.startAt),
+    end: parseUtc(row.endAt),
+    seconds: num(row.seconds),
+    kind: row.kind === "away" ? "away" : "idle",
+    personKey: row.userId != null ? `u:${row.userId}` : `l:${row.windowsLogin ?? ""}`,
+    personName: row.userName || row.windowsLogin || "Unknown login",
+    device: row.device || null,
+  }));
+}

@@ -174,6 +174,40 @@ namespace Dooura.API.Controllers
             return this.ApiSuccess(await installer.DescribeAsync(clientId, _svc, ct), "Agent installer retrieved");
         }
 
+        /// <summary>Idle and away time per day and per person. minSeconds: shorter pauses are ignored. Range is [from, to), at most 92 days.</summary>
+        [HttpGet("idle")]
+        public async Task<IActionResult> Idle([FromQuery] AgentIdleQuery query, CancellationToken ct = default)
+        {
+            if (!TryClientId(out var clientId))
+                return this.ApiBadRequest("Invalid token", new List<string> { "ClientId not found in JWT token." });
+            if (InvalidIdleQuery(query) is { } problem)
+                return this.ApiBadRequest("Validation failed", new List<string> { problem });
+            return this.ApiSuccess(await _svc.GetIdleReportAsync(clientId, query, ct), "Idle time retrieved");
+        }
+
+        /// <summary>The pauses themselves, newest first; everyone's, or one employee's or unlinked login's.</summary>
+        [HttpGet("idle/periods")]
+        public async Task<IActionResult> IdlePeriods([FromQuery] AgentIdleQuery query, CancellationToken ct = default)
+        {
+            if (!TryClientId(out var clientId))
+                return this.ApiBadRequest("Invalid token", new List<string> { "ClientId not found in JWT token." });
+            if (InvalidIdleQuery(query) is { } problem)
+                return this.ApiBadRequest("Validation failed", new List<string> { problem });
+            query.WindowsLogin = string.IsNullOrWhiteSpace(query.WindowsLogin) ? null : query.WindowsLogin.Trim();
+            query.Page = Math.Max(query.Page, 1);
+            query.PageSize = Math.Clamp(query.PageSize, 1, 200);
+            return this.ApiSuccess(await _svc.ListIdlePeriodsAsync(clientId, query, ct), "Idle periods retrieved");
+        }
+
+        private static string? InvalidIdleQuery(AgentIdleQuery query)
+        {
+            if (query.From >= query.To || query.To - query.From > TimeSpan.FromDays(92))
+                return "from and to are required, from must be before to, and the range can be at most 92 days.";
+            query.TzOffsetMinutes = Math.Clamp(query.TzOffsetMinutes, -840, 840);
+            query.MinSeconds = Math.Clamp(query.MinSeconds, 0, 24 * 60 * 60);
+            return null;
+        }
+
         /// <summary>Every PC running the agent, with its last contact, last data and what is pending.</summary>
         [HttpGet("devices/health")]
         public async Task<IActionResult> DeviceHealth(CancellationToken ct = default)

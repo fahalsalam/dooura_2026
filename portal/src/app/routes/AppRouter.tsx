@@ -30,6 +30,7 @@ import AppsAndSitesPage from "@/pages/Reports/AppsAndSitesPage";
 import AgentProductivityPage from "@/pages/Reports/ProductivityPage";
 import AgentScreenshotsPage from "@/pages/Reports/ScreenshotsPage";
 import DevicesHealthPage from "@/pages/Reports/DevicesHealthPage";
+import IdleTimePage from "@/pages/Reports/IdleTimePage";
 import AttendanceReport from "@/pages/Reports/AttendanceReport";
 import LaborCostReport from "@/pages/Reports/LaborCostReport";
 import ProjectStatusReport from "@/pages/Reports/ProjectStatusReport";
@@ -465,6 +466,11 @@ export function AppRouter() {
           path="reports/monitoring"
           element={<MonitoringOverviewPage />}
           handle={{ pageId: "reports", title: "Monitoring" }}
+        />
+        <Route
+          path="reports/idle-time"
+          element={<IdleTimePage />}
+          handle={{ pageId: "reports", title: "Idle Time" }}
         />
         <Route
           path="reports/devices"

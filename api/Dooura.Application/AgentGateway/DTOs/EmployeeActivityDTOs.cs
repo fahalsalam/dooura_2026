@@ -334,6 +334,62 @@ namespace Dooura.Application.AgentGateway.DTOs
         public string? DownloadPath { get; set; }
     }
 
+    /// <summary>One person's pauses in a period. Idle = no keyboard or mouse; away = locked, disconnected or screen off.</summary>
+    public class AgentIdlePersonRow
+    {
+        public int? UserId { get; set; }
+        public string? UserName { get; set; }
+        public string? WindowsLogin { get; set; }
+        public double ActiveSeconds { get; set; }
+        public double IdleSeconds { get; set; }
+        public double AwaySeconds { get; set; }
+        public int Periods { get; set; }
+        public double LongestSeconds { get; set; }
+        public DateTime? LastIdleAt { get; set; }
+    }
+
+    public class AgentIdleDayRow
+    {
+        public DateTime Day { get; set; }
+        public double ActiveSeconds { get; set; }
+        public double IdleSeconds { get; set; }
+        public double AwaySeconds { get; set; }
+    }
+
+    /// <summary>One pause. Kind is "idle" or "away".</summary>
+    public class AgentIdlePeriodRow
+    {
+        public long IdleId { get; set; }
+        public DateTime StartAt { get; set; }
+        public DateTime? EndAt { get; set; }
+        public double Seconds { get; set; }
+        public string Kind { get; set; } = string.Empty;
+        public string? IdleType { get; set; }
+        public int? UserId { get; set; }
+        public string? UserName { get; set; }
+        public string? WindowsLogin { get; set; }
+        public string? Device { get; set; }
+    }
+
+    public class AgentIdleReport
+    {
+        public List<AgentIdleDayRow> Days { get; set; } = new();
+        public List<AgentIdlePersonRow> People { get; set; } = new();
+    }
+
+    /// <summary>Which pauses to report. MinSeconds: shorter pauses are ignored.</summary>
+    public class AgentIdleQuery
+    {
+        public DateTimeOffset From { get; set; }
+        public DateTimeOffset To { get; set; }
+        public int TzOffsetMinutes { get; set; }
+        public int MinSeconds { get; set; }
+        public int? UserId { get; set; }
+        public string? WindowsLogin { get; set; }
+        public int Page { get; set; } = 1;
+        public int PageSize { get; set; } = 50;
+    }
+
     public class AgentEmployeeActivity
     {
         public AgentEmployeeSummary? Summary { get; set; }
